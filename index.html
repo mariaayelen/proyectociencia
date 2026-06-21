@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cerebro Dual: ¿Emoción o Razón?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #070415;
+            --card-bg: rgba(20, 13, 43, 0.85);
+            --neon-pink: #ff007f;
+            --neon-blue: #00f0ff;
+            --text-main: #ffffff;
+            --text-dim: #c5c1dc;
+            --pink-glow: rgba(255, 0, 127, 0.5);
+            --blue-glow: rgba(0, 240, 255, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .device-frame {
+            width: 100%;
+            max-width: 620px;
+            background: var(--card-bg);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            border-radius: 28px;
+            padding: 25px 25px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+            min-height: 680px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .device-frame.pink-glow { border-color: var(--neon-pink); box-shadow: 0 0 35px var(--pink-glow); }
+        .device-frame.blue-glow { border-color: var(--neon-blue); box-shadow: 0 0 35px var(--blue-glow); }
+        .device-frame.scan-glow { border-color: #a855f7; box-shadow: 0 0 35px rgba(168, 85, 247, 0.6); }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            flex-grow: 1;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 40%, #ffd0e6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 1.15rem;
+            color: var(--text-dim);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .brain-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 15px 0;
+            height: 200px;
+        }
+
+        .brain-svg {
+            width: 100%;
+            max-width: 220px;
+            height: auto;
+        }
+
+        .side-info {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 110px;
+        }
+
+        .side-info.left { left: 0px; text-align: right; color: var(--neon-pink); }
+        .side-info.right { right: 0px; text-align: left; color: var(--neon-blue); }
+
+        .side-info h4 { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px; }
+        .side-info p { font-size: 0.95rem; line-height: 1.3; opacity: 0.85; }
+
+        .footer-info {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, var(--neon-pink), #b0005d);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 20px rgba(255, 0, 127, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .action-button:hover { transform: translateY(-2px); }
+
+        .stepper-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .step-pill {
+            height: 32px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .step-pill.active {
+            background: var(--neon-pink);
+            border-color: var(--neon-pink);
+            color: white;
+            box-shadow: 0 0 10px var(--pink-glow);
+        }
+
+        .step-pill.completed {
+            background: rgba(168, 85, 247, 0.3);
+            border-color: #a855f7;
+            color: #f3e8ff;
+        }
+
+        .situation-art {
+            width: 100%;
+            height: 170px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #1b123a 0%, #0d0621 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .situation-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .question-box {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.4;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 50px;
+        }
+
+        .options-box {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: auto;
+        }
+
+        .btn-option {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            padding: 16px 20px;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.2s ease;
+            line-height: 1.3;
+        }
+
+        .btn-option i {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-option-emocion:hover {
+            background: rgba(255, 0, 127, 0.1);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
+        }
+        .btn-option-emocion:hover i { background: var(--neon-pink); color: white; }
+
+        .btn-option-razon:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+        .btn-option-razon:hover i { background: var(--neon-blue); color: black; }
+
+        /* ==========================================
+           PANTALLA DE ESCANEO FUTURISTA
+           ========================================== */
+        .scan-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            gap: 30px;
+        }
+
+        .scan-title {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #a855f7;
+            text-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
+            text-transform: uppercase;
+            animation: pulseText 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseText {
+            from { opacity: 0.6; } to { opacity: 1; }
+        }
+
+        .scan-progress-bg {
+            width: 100%;
+            max-width: 400px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .scan-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
+            box-shadow: 0 0 15px #a855f7;
+            border-radius: 20px;
+            transition: width 2s linear;
+        }
+
+        /* --- RESULTADOS --- */
+        .results-view { text-align: center; }
+
+        .final-visual-box {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            height: 180px;
+        }
+
+        .verdict-badge-clean {
+            font-size: 2.8rem;
+            letter-spacing: 2px;
+            font-weight: 900;
+            display: inline-block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .verdict-emocion { color: var(--neon-pink); text-shadow: 0 0 20px var(--neon-pink); }
+        .verdict-razon { color: var(--neon-blue); text-shadow: 0 0 20px var(--neon-blue); }
+
+        .result-description {
+            font-size: 1.25rem;
+            color: var(--text-main);
+            line-height: 1.5;
+            margin-bottom: 25px;
+            padding: 0 10px;
+        }
+
+        .global-stats-container {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            font-size: 1rem;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .score-counter-pills {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .score-pill {
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .score-pill.score-pink { color: var(--neon-pink); border-color: rgba(255, 0, 127, 0.3); }
+        .score-pill.score-blue { color: var(--neon-blue); border-color: rgba(0, 240, 255, 0.3); }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="device-frame" id="dynamic-frame">
+
+        <!-- SCREEN WELCOME -->
+        <div id="screen-welcome" class="screen active">
+            <div class="header-section">
+                <h1 class="main-title">¿Razón o Emoción?</h1>
+                <p class="subtitle">Descubrí qué dimensión de tu cerebro predomina cuando tomás decisiones</p>
+            </div>
+
+            <div class="brain-visual">
+                <div class="side-info left">
+                    <h4>EMOCIÓN</h4>
+                    <p>Siento<br>Actúo<br>Impulso</p>
+                </div>
+                
+                <svg class="brain-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#ff007f" opacity="0.95" d="M100,20 C85,20 70,25 60,35 C50,30 38,32 30,42 C20,50 18,65 24,75 C12,85 10,100 18,112 C14,125 22,140 35,145 C45,155 60,158 72,152 C82,160 95,158 100,150 L100,20 Z" style="filter: drop-shadow(0 0 12px var(--neon-pink));" />
+                    <path fill="#00f0ff" opacity="0.95" d="M100,20 C115,20 130,25 140,35 C150,30 162,32 170,42 C180,50 182,65 176,75 C188,85 190,100 182,112 C186,125 178,140 165,145 C155,155 140,158 128,152 C118,160 105,158 100,150 L100,20 Z" style="filter: drop-shadow(0 0 12px var(--neon-blue));" />
+                </svg>
+
+                <div class="side-info right">
+                    <h4>RAZÓN</h4>
+                    <p>Pienso<br>Analizo<br>Decido</p>
+                </div>
+            </div>
+
+            <div class="footer-info">
+                El juego consta de <strong>5 situaciones cotidianas</strong>. Respondé seleccionando la opción con la que más te identifiques.
+            </div>
+
+            <button class="action-button" onclick="startTest()">
+                COMENZAR EL TEST <i class="fa-solid fa-bolt"></i>
+            </button>
+        </div>
+
+        <!-- SCREEN QUIZ -->
+        <div id="screen-quiz" class="screen">
+            <div>
+                <div class="stepper-container" id="stepper"></div>
+
+                <div class="situation-art">
+                    <img src="" id="current-situation-img" class="situation-img" alt="Ilustración">
+                </div>
+
+                <h3 class="question-box" id="question-text"></h3>
+            </div>
+
+            <div class="options-box">
+                <button class="btn-option btn-option-emocion" onclick="recordAnswer('emocion')">
+                    <i class="fa-solid fa-heart" style="color: var(--neon-pink);"></i>
+                    <div>
+                        <strong style="display:block; font-size:1rem; color: var(--neon-pink); margin-bottom:1px;">Intuición</strong>
+                        <span id="opt-emocion"></span>
+                    </div>
+                </button>
+                <button class="btn-option btn-option-razon" onclick="recordAnswer('razon')">
+                    <i class="fa-solid fa-brain" style="color: var(--neon-blue);"></i>
+                    <div>
+                        <strong style="display:block; font-size:1rem; color: var(--neon-blue); margin-bottom:1px;">Razón</strong>
+                        <span id="opt-razon"></span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- NEW: PANTALLA INTERMEDIA DE ESCANEO -->
+        <div id="screen-scanning" class="screen">
+            <div class="scan-container">
+                <div class="scan-title">Escaneando Cerebro...</div>
+                
+                <svg class="brain-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="rgba(255, 0, 127, 0.4)" d="M100,20 C85,20 70,25 60,35 C50,30 38,32 30,42 C20,50 18,65 24,75 C12,85 10,100 18,112 C14,125 22,140 35,145 C45,155 60,158 72,152 C82,160 95,158 100,150 L100,20 Z" />
+                    <path fill="rgba(0, 240, 255, 0.4)" d="M100,20 C115,20 130,25 140,35 C150,30 162,32 170,42 C180,50 182,65 176,75 C188,85 190,100 182,112 C186,125 178,140 165,145 C155,155 140,158 128,152 C118,160 105,158 100,150 L100,20 Z" />
+                </svg>
+
+                <div class="scan-progress-bg">
+                    <div class="scan-progress-bar" id="loadBar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN RESULT -->
+        <div id="screen-result" class="screen">
+            <div class="results-view">
+                <div class="final-visual-box">
+                    <svg class="brain-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+                        <path id="final-left-brain" d="M100,20 C85,20 70,25 60,35 C50,30 38,32 30,42 C20,50 18,65 24,75 C12,85 10,100 18,112 C14,125 22,140 35,145 C45,155 60,158 72,152 C82,160 95,158 100,150 L100,20 Z" />
+                        <path id="final-right-brain" d="M100,20 C115,20 130,25 140,35 C150,30 162,32 170,42 C180,50 182,65 176,75 C188,85 190,100 182,112 C186,125 178,140 165,145 C155,155 140,158 128,152 C118,160 105,158 100,150 L100,20 Z" />
+                    </svg>
+                </div>
+
+                <div id="verdict-tag" class="verdict-badge-clean">---</div>
+                <p class="result-description" id="result-desc-text">---</p>
+
+                <div class="global-stats-container">
+                    <p class="stats-title"><i class="fa-solid fa-chart-bar"></i> Personas que completaron el juego:</p>
+                    <div class="score-counter-pills">
+                        <div class="score-pill score-blue">
+                            🧠 Razón: <span id="global-racional-count">0</span>
+                        </div>
+                        <div class="score-pill score-pink">
+                            🩷 Emoción: <span id="global-emocional-count">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="action-button" style="background: linear-gradient(135deg, #a855f7, #6366f1); box-shadow: 0 5px 20px rgba(168, 85, 247, 0.3);" onclick="restartQuiz()">
+                VOLVER A JUGAR <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            { q: "Te llega un mensaje que te re molesta al celular.", emocion: "Respondo enseguida con lo que siento.", razon: "Espero un poco para calmarme antes de contestar.", imgUrl: "img/img1.png" },
+            { q: "Ves unas zapatillas o algo que te encanta en un local o link.", emocion: "Lo quiero comprar o pedir ya mismo.", razon: "Pienso si de verdad lo necesito o puedo esperar.", imgUrl: "img/img2.png" },
+            { q: "Mañana tenés una prueba muy importante.", emocion: "Prefiero no estudiar y salir.", razon: "Armo un espacio tranquilo y me pongo a repasar.", imgUrl: "img/img3.png" },
+            { q: "Un amigo te cancela una salida a último momento.", emocion: "Me re enojo o me bajoneo un montón.", razon: "Trato de pensar que seguro le pasó algo y ya hablaremos.", imgUrl: "img/img4.png" },
+            { q: "Alguien te critica de mala manera en la escuela o redes.", emocion: "Le respondo de una según la bronca que me da.", razon: "Analizo si vale la pena gastarme o si tiene algo de razón.", imgUrl: "img/img5.png" }
+        ];
+
+        let currentQuestionIdx = 0;
+        let scoreEmocion = 0;
+        let scoreRazon = 0;
+        let totalRacionales = 0;
+        let totalEmocionales = 0;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSoundTone(fStart, fEnd, duration, type="sine") {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(fStart, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(fEnd, audioCtx.currentTime + duration);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray = [];
+        let particleColor = 'rgba(168, 85, 247, 0.4)';
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 0.6 - 0.3;
+                this.speedY = Math.random() * 0.6 - 0.3;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+            }
+            draw() { ctx.fillStyle = particleColor; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            for (let i = 0; i < 50; i++) particlesArray.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); particlesArray[i].draw(); }
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles(); animateParticles();
+
+        function renderStepper() {
+            const container = document.getElementById('stepper');
+            container.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const pill = document.createElement('div');
+                pill.className = 'step-pill'; pill.id = `step-p-${i}`; pill.innerText = i + 1;
+                container.appendChild(pill);
+            }
+        }
+
+        function startTest() {
+            playSoundTone(300, 600, 0.2);
+            scoreEmocion = 0; scoreRazon = 0; currentQuestionIdx = 0;
+            particleColor = 'rgba(168, 85, 247, 0.4)';
+            document.getElementById('screen-welcome').classList.remove('active');
+            document.getElementById('screen-quiz').classList.add('active');
+            renderStepper(); loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = quizData[currentQuestionIdx];
+            for (let i = 0; i < 5; i++) {
+                const pill = document.getElementById(`step-p-${i}`);
+                if (i === currentQuestionIdx) pill.className = 'step-pill active';
+                else if (i < currentQuestionIdx) pill.className = 'step-pill completed';
+                else pill.className = 'step-pill';
+            }
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('opt-emocion').innerText = data.emocion;
+            document.getElementById('opt-razon').innerText = data.razon;
+            document.getElementById('current-situation-img').src = data.imgUrl;
+            document.getElementById('dynamic-frame').className = 'device-frame';
+        }
+
+        function recordAnswer(type) {
+            const frame = document.getElementById('dynamic-frame');
+            if (type === 'emocion') {
+                playSoundTone(440, 220, 0.1, "triangle");
+                scoreEmocion++;
+                frame.className = 'device-frame pink-glow';
+                particleColor = 'rgba(255, 0, 127, 0.6)';
+            } else {
+                playSoundTone(440, 880, 0.1, "sine");
+                scoreRazon++;
+                frame.className = 'device-frame blue-glow';
+                particleColor = 'rgba(0, 240, 255, 0.6)';
+            }
+
+            setTimeout(() => {
+                if (currentQuestionIdx < 4) {
+                    currentQuestionIdx++; loadQuestion();
+                } else {
+                    triggerBrainScan(); // Dispara la nueva animación intermedia
+                }
+            }, 250);
+        }
+
+        // FUNCIÓN NUEVA: LÓGICA DE ESCANEO ANTES DEL RESULTADO
+        function triggerBrainScan() {
+            document.getElementById('screen-quiz').classList.remove('active');
+            document.getElementById('screen-scanning').classList.add('active');
+            
+            const frame = document.getElementById('dynamic-frame');
+            frame.className = 'device-frame scan-glow';
+            particleColor = 'rgba(168, 85, 247, 0.7)';
+
+            // Sonido intermitente de procesamiento bio-médico
+            let scanSoundInterval = setInterval(() => {
+                playSoundTone(700, 400, 0.1, "triangle");
+            }, 250);
+
+            // Animar barra de carga
+            const loadBar = document.getElementById('loadBar');
+            loadBar.style.width = '0%';
+            setTimeout(() => { loadBar.style.width = '100%'; }, 50);
+
+            // Esperar 2 segundos para dar suspenso antes de dar la respuesta final
+            setTimeout(() => {
+                clearInterval(scanSoundInterval);
+                calculateResults();
+            }, 2100);
+        }
+
+        function calculateResults() {
+            document.getElementById('screen-scanning').classList.remove('active');
+            document.getElementById('screen-result').classList.add('active');
+            playSoundTone(200, 800, 0.4, "sawtooth");
+
+            const frame = document.getElementById('dynamic-frame');
+            const leftBrain = document.getElementById('final-left-brain');
+            const rightBrain = document.getElementById('final-right-brain');
+            const verdict = document.getElementById('verdict-tag');
+            const desc = document.getElementById('result-desc-text');
+
+            if (scoreEmocion > scoreRazon) {
+                totalEmocionales++;
+                verdict.className = "verdict-badge-clean verdict-emocion";
+                verdict.innerText = "Emoción";
+                desc.innerText = "Actuás guiado/a de raíz por tus pasiones, tus corazonadas y lo que sentís en el momento. Esto te permite reaccionar rápido frente al entorno.";
+                leftBrain.setAttribute('fill', 'var(--neon-pink)');
+                rightBrain.setAttribute('fill', '#261b4e');
+                frame.className = 'device-frame pink-glow';
+                particleColor = 'rgba(255, 0, 127, 0.5)';
+            } else {
+                totalRacionales++;
+                verdict.className = "verdict-badge-clean verdict-razon";
+                verdict.innerText = "Razón";
+                desc.innerText = "La lógica, la planificación estructurada y la cabeza fría son tus mejores aliados. Evaluás de forma analítica y objetiva antes de dar cualquier paso.";
+                leftBrain.setAttribute('fill', '#261b4e');
+                rightBrain.setAttribute('fill', 'var(--neon-blue)');
+                frame.className = 'device-frame blue-glow';
+                particleColor = 'rgba(0, 240, 255, 0.5)';
+            }
+
+            document.getElementById('global-racional-count').innerText = totalRacionales;
+            document.getElementById('global-emocional-count').innerText = totalEmocionales;
+        }
+
+        function restartQuiz() {
+            playSoundTone(600, 400, 0.15);
+            particleColor = 'rgba(168, 85, 247, 0.4)';
+            document.getElementById('screen-result').classList.remove('active');
+            document.getElementById('screen-welcome').classList.add('active');
+            document.getElementById('dynamic-frame').className = 'device-frame';
+        }
+    </script>
+</body>
+</html>
