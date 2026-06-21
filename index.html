@@ -60,7 +60,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            justify-content: flex-start; /* Fuerza a todos los elementos a pegarse arriba */
+            justify-content: flex-start; /* Evita que los elementos se dispersen creando huecos */
             min-height: 95vh;
             transition: border-color 0.5s ease, box-shadow 0.5s ease;
         }
@@ -80,9 +80,10 @@
         .screen {
             display: none;
             flex-direction: column;
-            justify-content: flex-start; /* Pegados arriba */
+            justify-content: flex-start;
             height: 100%;
             flex-grow: 1;
+            gap: 10px; /* Controla el espaciado interno directo sin dejar huecos */
         }
 
         .screen.active {
@@ -121,55 +122,82 @@
             line-height: 1.4;
         }
 
-        /* --- CEREBRO INICIAL Y LETRAS GIGANTES --- */
+        /* --- CONTROL DE ESTRUCTURA RESPONSIVA SÓLO EN PÁGINA PRINCIPAL --- */
         .brain-visual {
             display: flex;
+            flex-direction: column; /* Por defecto abajo en celulares pequeños */
             justify-content: center;
             align-items: center;
             position: relative;
             margin: 10px 0;
-            height: 160px;
+            gap: 15px;
             width: 100%;
         }
 
         .brain-svg {
             width: 100%;
-            max-width: 160px;
+            max-width: 150px;
             height: auto;
         }
 
-        @media (min-width: 480px) {
-            .brain-visual { height: 210px; margin: 20px 0; }
-            .brain-svg { max-width: 210px; }
-        }
-
         .side-info {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            width: 130px; /* Ancho aumentado para textos grandes */
+            position: static; /* Rompe el posicionamiento absoluto en celulares */
+            transform: none;
+            width: 45%;
+            display: inline-block;
+            vertical-align: top;
         }
 
-        .side-info.left { left: -10px; text-align: right; color: var(--neon-pink); }
-        .side-info.right { right: -10px; text-align: left; color: var(--neon-blue); }
+        /* Contenedor flexible para ordenar los textos abajo del cerebro en celular */
+        .side-info-container-mobile {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+            margin-top: 5px;
+        }
 
-        /* Letras del comienzo agrandadas drásticamente a tu petición */
-        .side-info h4 { font-size: 1.4rem; font-weight: 900; letter-spacing: 1px; }
-        .side-info p { font-size: 1.25rem; font-weight: 700; line-height: 1.4; opacity: 1; }
+        .side-info.left { text-align: center; color: var(--neon-pink); }
+        .side-info.right { text-align: center; color: var(--neon-blue); }
+
+        .side-info h4 { font-size: 1.1rem; font-weight: 900; letter-spacing: 0.5px; }
+        .side-info p { font-size: 0.95rem; font-weight: 700; line-height: 1.3; opacity: 1; }
+
+        /* Cambio de diseño para Computadoras y Tablets grandes (Vuelve al costado y Gigante) */
+        @media (min-width: 440px) {
+            .brain-visual {
+                flex-direction: row;
+                height: 210px;
+                margin: 20px 0;
+            }
+            .brain-svg {
+                max-width: 210px;
+            }
+            .side-info-container-mobile {
+                display: contents; /* Desactiva el contenedor móvil en pantallas grandes */
+            }
+            .side-info {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 130px;
+            }
+            .side-info.left { left: -10px; text-align: right; }
+            .side-info.right { right: -10px; text-align: left; }
+            .side-info h4 { font-size: 1.4rem; }
+            .side-info p { font-size: 1.25rem; line-height: 1.4; }
+        }
 
         .footer-info {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 14px;
-            padding: 12px;
+            padding: 10px;
             text-align: center;
             font-size: 1.05rem;
             color: var(--text-dim);
             line-height: 1.4;
-            margin-bottom: 12px;
+            margin-bottom: 5px; /* Reducido al mínimo */
         }
 
         .action-button {
@@ -188,11 +216,12 @@
             width: 100%;
             box-shadow: 0 6px 20px rgba(255, 0, 127, 0.35);
             transition: all 0.2s ease;
-            margin-top: auto; /* Empuja el botón abajo de forma limpia */
+            margin-top: 5px; /* Pegado justo abajo sin espacios vacíos */
         }
 
         .action-button:hover { transform: translateY(-2px); }
 
+        /* --- CONTENEDORES DEL QUIZ --- */
         .stepper-container {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -214,96 +243,21 @@
             transition: all 0.3s ease;
         }
 
-        .step-pill.active {
-            background: var(--neon-pink) !important;
-            border-color: var(--neon-pink) !important;
-            color: white !important;
-            box-shadow: 0 0 10px var(--pink-glow);
-        }
+        .step-pill.active { background: var(--neon-pink) !important; border-color: var(--neon-pink) !important; color: white !important; box-shadow: 0 0 10px var(--pink-glow); }
+        .step-pill.completed { background: rgba(168, 85, 247, 0.4) !important; border-color: #a855f7 !important; color: #ffffff !important; }
 
-        .step-pill.completed {
-            background: rgba(168, 85, 247, 0.4) !important;
-            border-color: #a855f7 !important;
-            color: #ffffff !important;
-        }
-
-        /* --- PREGUNTAS: ELIMINACIÓN TOTAL DE MÁRGENES Y HUECOS --- */
-        .quiz-block-root {
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-start;
-            gap: 0px; /* Sin espacios muertos entre hijos */
-        }
-
-        .situation-art {
-            width: 100%;
-            height: 135px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #1b123a 0%, #0d0621 100%);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            margin-top: 0px;
-            margin-bottom: 8px; /* Clavado al mínimo */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
+        .quiz-block-root { display: flex; flex-direction: column; justify-content: flex-start; gap: 0px; }
+        .situation-art { width: 100%; height: 130px; border-radius: 12px; background: linear-gradient(135deg, #1b123a 0%, #0d0621 100%); border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 8px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         @media (min-width: 480px) { .situation-art { height: 165px; margin-bottom: 10px; } }
-
         .situation-img { width: 100%; height: 100%; object-fit: cover; }
 
-        .question-box {
-            font-size: 1.15rem;
-            font-weight: 700;
-            line-height: 1.3;
-            text-align: center;
-            margin-top: 0px;
-            margin-bottom: 12px; /* Pegado inmediatamente a los botones */
-            min-height: auto;
-        }
-
+        .question-box { font-size: 1.15rem; font-weight: 700; line-height: 1.3; text-align: center; margin-bottom: 12px; min-height: auto; }
         @media (min-width: 480px) { .question-box { font-size: 1.4rem; margin-bottom: 15px; } }
 
-        .options-box {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 0px; /* Sin saltos de línea automáticos */
-        }
-
-        .btn-option {
-            background: rgba(255, 255, 255, 0.03);
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            padding: 12px 15px;
-            border-radius: 14px;
-            color: white;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: all 0.2s ease;
-            line-height: 1.3;
-            width: 100%;
-        }
-
+        .options-box { display: flex; flex-direction: column; gap: 10px; }
+        .btn-option { background: rgba(255, 255, 255, 0.03); border: 2px solid rgba(255, 255, 255, 0.15); padding: 12px 15px; border-radius: 14px; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: all 0.2s ease; line-height: 1.3; width: 100%; }
         @media (min-width: 480px) { .btn-option { padding: 15px 20px; font-size: 1.2rem; gap: 15px; border-radius: 16px; } }
-
-        .btn-option i {
-            font-size: 1.1rem;
-            flex-shrink: 0;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.08);
-        }
-
+        .btn-option i { font-size: 1.1rem; flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); }
         .btn-option-emocion:hover { background: rgba(255, 0, 127, 0.1); border-color: var(--neon-pink); box-shadow: 0 0 15px rgba(255, 0, 127, 0.2); }
         .btn-option-emocion:hover i { background: var(--neon-pink); color: white; }
         .btn-option-razon:hover { background: rgba(0, 240, 255, 0.1); border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 240, 255, 0.2); }
@@ -318,31 +272,11 @@
         /* --- PANTALLA FINAL TEXTOS MAXI GIGANTES --- */
         .results-view { text-align: center; }
         .final-visual-box { display: flex; justify-content: center; margin: 10px 0; height: 140px; }
-        
-        /* Modificado a tamaño ultra legible */
-        .verdict-badge-clean {
-            font-size: 3rem;
-            letter-spacing: 2px;
-            font-weight: 900;
-            display: inline-block;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-        }
-
+        .verdict-badge-clean { font-size: 3rem; letter-spacing: 2px; font-weight: 900; display: inline-block; margin-bottom: 12px; text-transform: uppercase; }
         @media (min-width: 480px) { .verdict-badge-clean { font-size: 3.8rem; } }
-
         .verdict-emocion { color: var(--neon-pink); text-shadow: 0 0 25px var(--neon-pink); }
         .verdict-razon { color: var(--neon-blue); text-shadow: 0 0 25px var(--neon-blue); }
-        
-        /* Descripción final en formato grande y legible */
-        .result-description {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #ffffff;
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
-
+        .result-description { font-size: 1.3rem; font-weight: 600; color: #ffffff; line-height: 1.6; margin-bottom: 20px; }
         @media (min-width: 480px) { .result-description { font-size: 1.5rem; margin-bottom: 25px; } }
 
         .global-stats-container { background: rgba(0, 0, 0, 0.4); border: 2px dashed rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 12px; margin-bottom: 15px; }
@@ -366,19 +300,21 @@
             </div>
 
             <div class="brain-visual">
-                <div class="side-info left">
-                    <h4>EMOCIÓN</h4>
-                    <p>Siento<br>Actúo<br>Impulso</p>
-                </div>
-                
                 <svg class="brain-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
                     <path fill="#ff007f" opacity="0.95" d="M100,20 C85,20 70,25 60,35 C50,30 38,32 30,42 C20,50 18,65 24,75 C12,85 10,100 18,112 C14,125 22,140 35,145 C45,155 60,158 72,152 C82,160 95,158 100,150 L100,20 Z" style="filter: drop-shadow(0 0 12px var(--neon-pink));" />
                     <path fill="#00f0ff" opacity="0.95" d="M100,20 C115,20 130,25 140,35 C150,30 162,32 170,42 C180,50 182,65 176,75 C188,85 190,100 182,112 C186,125 178,140 165,145 C155,155 140,158 128,152 C118,160 105,158 100,150 L100,20 Z" style="filter: drop-shadow(0 0 12px var(--neon-blue));" />
                 </svg>
 
-                <div class="side-info right">
-                    <h4>RAZÓN</h4>
-                    <p>Pienso<br>Analizo<br>Decido</p>
+                <div class="side-info-container-mobile">
+                    <div class="side-info left">
+                        <h4>EMOCIÓN</h4>
+                        <p>Siento<br>Actúo<br>Impulso</p>
+                    </div>
+                    
+                    <div class="side-info right">
+                        <h4>RAZÓN</h4>
+                        <p>Pienso<br>Analizo<br>Decido</p>
+                    </div>
                 </div>
             </div>
 
@@ -558,13 +494,9 @@
             for (let i = 0; i < 5; i++) {
                 const pill = document.getElementById(`step-p-${i}`);
                 if (pill) {
-                    if (i === currentQuestionIdx) {
-                        pill.className = 'step-pill active';
-                    } else if (i < currentQuestionIdx) {
-                        pill.className = 'step-pill completed';
-                    } else {
-                        pill.className = 'step-pill';
-                    }
+                    if (i === currentQuestionIdx) pill.className = 'step-pill active';
+                    else if (i < currentQuestionIdx) pill.className = 'step-pill completed';
+                    else pill.className = 'step-pill';
                 }
             }
             document.getElementById('question-text').innerText = data.q;
