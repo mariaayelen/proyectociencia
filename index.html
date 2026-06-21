@@ -31,7 +31,7 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            padding: 15px;
+            padding: 8px;
             overflow-x: hidden;
             position: relative;
         }
@@ -48,21 +48,29 @@
 
         .device-frame {
             width: 100%;
-            max-width: 620px;
+            max-width: 580px;
             background: var(--card-bg);
             border: 3px solid rgba(255, 255, 255, 0.15);
-            border-radius: 28px;
-            padding: 25px 25px;
+            border-radius: 20px;
+            padding: 15px;
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(20px);
             position: relative;
             z-index: 10;
             overflow: hidden;
-            min-height: 680px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-start; /* Fuerza a todos los elementos a pegarse arriba */
+            min-height: 95vh;
             transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        @media (min-width: 480px) {
+            .device-frame {
+                padding: 25px;
+                border-radius: 28px;
+                min-height: 650px;
+            }
         }
 
         .device-frame.pink-glow { border-color: var(--neon-pink); box-shadow: 0 0 35px var(--pink-glow); }
@@ -72,7 +80,7 @@
         .screen {
             display: none;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-start; /* Pegados arriba */
             height: 100%;
             flex-grow: 1;
         }
@@ -83,17 +91,17 @@
         }
 
         @keyframes slideIn {
-            from { opacity: 0; transform: translateY(15px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .header-section {
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
         }
 
         .main-title {
-            font-size: 2.5rem;
+            font-size: 1.8rem;
             font-weight: 900;
             letter-spacing: 1px;
             background: linear-gradient(135deg, #fff 40%, #ffd0e6 100%);
@@ -102,26 +110,37 @@
             text-transform: uppercase;
         }
 
+        @media (min-width: 480px) {
+            .main-title { font-size: 2.5rem; }
+        }
+
         .subtitle {
-            font-size: 1.15rem;
+            font-size: 0.95rem;
             color: var(--text-dim);
-            margin-top: 8px;
+            margin-top: 6px;
             line-height: 1.4;
         }
 
+        /* --- CEREBRO INICIAL Y LETRAS GIGANTES --- */
         .brain-visual {
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
-            margin: 15px 0;
-            height: 200px;
+            margin: 10px 0;
+            height: 160px;
+            width: 100%;
         }
 
         .brain-svg {
             width: 100%;
-            max-width: 220px;
+            max-width: 160px;
             height: auto;
+        }
+
+        @media (min-width: 480px) {
+            .brain-visual { height: 210px; margin: 20px 0; }
+            .brain-svg { max-width: 210px; }
         }
 
         .side-info {
@@ -130,34 +149,35 @@
             transform: translateY(-50%);
             display: flex;
             flex-direction: column;
-            gap: 2px;
-            width: 110px;
+            gap: 4px;
+            width: 130px; /* Ancho aumentado para textos grandes */
         }
 
-        .side-info.left { left: 0px; text-align: right; color: var(--neon-pink); }
-        .side-info.right { right: 0px; text-align: left; color: var(--neon-blue); }
+        .side-info.left { left: -10px; text-align: right; color: var(--neon-pink); }
+        .side-info.right { right: -10px; text-align: left; color: var(--neon-blue); }
 
-        .side-info h4 { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.5px; }
-        .side-info p { font-size: 0.95rem; line-height: 1.3; opacity: 0.85; }
+        /* Letras del comienzo agrandadas drásticamente a tu petición */
+        .side-info h4 { font-size: 1.4rem; font-weight: 900; letter-spacing: 1px; }
+        .side-info p { font-size: 1.25rem; font-weight: 700; line-height: 1.4; opacity: 1; }
 
         .footer-info {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 15px;
+            border-radius: 14px;
+            padding: 12px;
             text-align: center;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             color: var(--text-dim);
             line-height: 1.4;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .action-button {
             background: linear-gradient(135deg, var(--neon-pink), #b0005d);
             color: white;
             border: none;
-            padding: 18px;
-            border-radius: 16px;
+            padding: 16px;
+            border-radius: 14px;
             font-size: 1.25rem;
             font-weight: 700;
             cursor: pointer;
@@ -165,8 +185,10 @@
             justify-content: center;
             align-items: center;
             gap: 12px;
+            width: 100%;
             box-shadow: 0 6px 20px rgba(255, 0, 127, 0.35);
             transition: all 0.2s ease;
+            margin-top: auto; /* Empuja el botón abajo de forma limpia */
         }
 
         .action-button:hover { transform: translateY(-2px); }
@@ -174,12 +196,12 @@
         .stepper-container {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            margin-bottom: 15px;
+            gap: 8px;
+            margin-bottom: 10px;
         }
 
         .step-pill {
-            height: 32px;
+            height: 28px;
             border-radius: 6px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.15);
@@ -187,80 +209,94 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 700;
+            transition: all 0.3s ease;
         }
 
         .step-pill.active {
-            background: var(--neon-pink);
-            border-color: var(--neon-pink);
-            color: white;
+            background: var(--neon-pink) !important;
+            border-color: var(--neon-pink) !important;
+            color: white !important;
             box-shadow: 0 0 10px var(--pink-glow);
         }
 
         .step-pill.completed {
-            background: rgba(168, 85, 247, 0.3);
-            border-color: #a855f7;
-            color: #f3e8ff;
+            background: rgba(168, 85, 247, 0.4) !important;
+            border-color: #a855f7 !important;
+            color: #ffffff !important;
+        }
+
+        /* --- PREGUNTAS: ELIMINACIÓN TOTAL DE MÁRGENES Y HUECOS --- */
+        .quiz-block-root {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 0px; /* Sin espacios muertos entre hijos */
         }
 
         .situation-art {
             width: 100%;
-            height: 170px;
-            border-radius: 16px;
+            height: 135px;
+            border-radius: 12px;
             background: linear-gradient(135deg, #1b123a 0%, #0d0621 100%);
             border: 1px solid rgba(255, 255, 255, 0.05);
-            margin-bottom: 12px;
+            margin-top: 0px;
+            margin-bottom: 8px; /* Clavado al mínimo */
             display: flex;
             justify-content: center;
             align-items: center;
             overflow: hidden;
         }
 
-        .situation-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        @media (min-width: 480px) { .situation-art { height: 165px; margin-bottom: 10px; } }
+
+        .situation-img { width: 100%; height: 100%; object-fit: cover; }
 
         .question-box {
-            font-size: 1.35rem;
+            font-size: 1.15rem;
             font-weight: 700;
-            line-height: 1.4;
+            line-height: 1.3;
             text-align: center;
-            margin-bottom: 20px;
-            min-height: 50px;
+            margin-top: 0px;
+            margin-bottom: 12px; /* Pegado inmediatamente a los botones */
+            min-height: auto;
         }
+
+        @media (min-width: 480px) { .question-box { font-size: 1.4rem; margin-bottom: 15px; } }
 
         .options-box {
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            margin-top: auto;
+            gap: 10px;
+            margin-top: 0px; /* Sin saltos de línea automáticos */
         }
 
         .btn-option {
             background: rgba(255, 255, 255, 0.03);
             border: 2px solid rgba(255, 255, 255, 0.15);
-            padding: 16px 20px;
-            border-radius: 16px;
+            padding: 12px 15px;
+            border-radius: 14px;
             color: white;
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             text-align: left;
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 10px;
             transition: all 0.2s ease;
             line-height: 1.3;
+            width: 100%;
         }
 
+        @media (min-width: 480px) { .btn-option { padding: 15px 20px; font-size: 1.2rem; gap: 15px; border-radius: 16px; } }
+
         .btn-option i {
-            font-size: 1.4rem;
+            font-size: 1.1rem;
             flex-shrink: 0;
-            width: 38px;
-            height: 38px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -268,130 +304,51 @@
             background: rgba(255, 255, 255, 0.08);
         }
 
-        .btn-option-emocion:hover {
-            background: rgba(255, 0, 127, 0.1);
-            border-color: var(--neon-pink);
-            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
-        }
+        .btn-option-emocion:hover { background: rgba(255, 0, 127, 0.1); border-color: var(--neon-pink); box-shadow: 0 0 15px rgba(255, 0, 127, 0.2); }
         .btn-option-emocion:hover i { background: var(--neon-pink); color: white; }
-
-        .btn-option-razon:hover {
-            background: rgba(0, 240, 255, 0.1);
-            border-color: var(--neon-blue);
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
-        }
+        .btn-option-razon:hover { background: rgba(0, 240, 255, 0.1); border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 240, 255, 0.2); }
         .btn-option-razon:hover i { background: var(--neon-blue); color: black; }
 
-        /* ==========================================
-           PANTALLA DE ESCANEO FUTURISTA
-           ========================================== */
-        .scan-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            flex-grow: 1;
-            gap: 30px;
-        }
+        /* --- ESCANEO --- */
+        .scan-container { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; gap: 20px; }
+        .scan-title { font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; color: #a855f7; text-shadow: 0 0 15px rgba(168, 85, 247, 0.6); text-transform: uppercase; animation: pulseText 1s ease-in-out infinite alternate; }
+        .scan-progress-bg { width: 100%; max-width: 320px; height: 10px; background: rgba(255, 255, 255, 0.05); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.12); overflow: hidden; }
+        .scan-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue)); box-shadow: 0 0 15px #a855f7; border-radius: 20px; transition: width 2s linear; }
 
-        .scan-title {
-            font-size: 2rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #a855f7;
-            text-shadow: 0 0 15px rgba(168, 85, 247, 0.6);
-            text-transform: uppercase;
-            animation: pulseText 1s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulseText {
-            from { opacity: 0.6; } to { opacity: 1; }
-        }
-
-        .scan-progress-bg {
-            width: 100%;
-            max-width: 400px;
-            height: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            overflow: hidden;
-            position: relative;
-        }
-
-        .scan-progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
-            box-shadow: 0 0 15px #a855f7;
-            border-radius: 20px;
-            transition: width 2s linear;
-        }
-
-        /* --- RESULTADOS --- */
+        /* --- PANTALLA FINAL TEXTOS MAXI GIGANTES --- */
         .results-view { text-align: center; }
-
-        .final-visual-box {
-            display: flex;
-            justify-content: center;
-            margin: 15px 0;
-            height: 180px;
-        }
-
+        .final-visual-box { display: flex; justify-content: center; margin: 10px 0; height: 140px; }
+        
+        /* Modificado a tamaño ultra legible */
         .verdict-badge-clean {
-            font-size: 2.8rem;
+            font-size: 3rem;
             letter-spacing: 2px;
             font-weight: 900;
             display: inline-block;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             text-transform: uppercase;
         }
 
-        .verdict-emocion { color: var(--neon-pink); text-shadow: 0 0 20px var(--neon-pink); }
-        .verdict-razon { color: var(--neon-blue); text-shadow: 0 0 20px var(--neon-blue); }
+        @media (min-width: 480px) { .verdict-badge-clean { font-size: 3.8rem; } }
 
+        .verdict-emocion { color: var(--neon-pink); text-shadow: 0 0 25px var(--neon-pink); }
+        .verdict-razon { color: var(--neon-blue); text-shadow: 0 0 25px var(--neon-blue); }
+        
+        /* Descripción final en formato grande y legible */
         .result-description {
-            font-size: 1.25rem;
-            color: var(--text-main);
-            line-height: 1.5;
-            margin-bottom: 25px;
-            padding: 0 10px;
-        }
-
-        .global-stats-container {
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px dashed rgba(255, 255, 255, 0.15);
-            border-radius: 16px;
-            padding: 15px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+            line-height: 1.6;
             margin-bottom: 20px;
         }
 
-        .stats-title {
-            font-size: 1rem;
-            color: var(--text-dim);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            font-weight: 700;
-        }
+        @media (min-width: 480px) { .result-description { font-size: 1.5rem; margin-bottom: 25px; } }
 
-        .score-counter-pills {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-        }
-
-        .score-pill {
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
+        .global-stats-container { background: rgba(0, 0, 0, 0.4); border: 2px dashed rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 12px; margin-bottom: 15px; }
+        .stats-title { font-size: 1rem; color: var(--text-dim); margin-bottom: 8px; text-transform: uppercase; font-weight: 700; }
+        .score-counter-pills { display: flex; justify-content: center; gap: 10px; }
+        .score-pill { padding: 10px 16px; border-radius: 10px; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
         .score-pill.score-pink { color: var(--neon-pink); border-color: rgba(255, 0, 127, 0.3); }
         .score-pill.score-blue { color: var(--neon-blue); border-color: rgba(0, 240, 255, 0.3); }
     </style>
@@ -402,7 +359,6 @@
 
     <div class="device-frame" id="dynamic-frame">
 
-        <!-- SCREEN WELCOME -->
         <div id="screen-welcome" class="screen active">
             <div class="header-section">
                 <h1 class="main-title">¿Razón o Emoción?</h1>
@@ -435,9 +391,8 @@
             </button>
         </div>
 
-        <!-- SCREEN QUIZ -->
         <div id="screen-quiz" class="screen">
-            <div>
+            <div class="quiz-block-root">
                 <div class="stepper-container" id="stepper"></div>
 
                 <div class="situation-art">
@@ -451,21 +406,20 @@
                 <button class="btn-option btn-option-emocion" onclick="recordAnswer('emocion')">
                     <i class="fa-solid fa-heart" style="color: var(--neon-pink);"></i>
                     <div>
-                        <strong style="display:block; font-size:1rem; color: var(--neon-pink); margin-bottom:1px;">Intuición</strong>
+                        <strong style="display:block; font-size:0.9rem; color: var(--neon-pink); margin-bottom:1px;">Intuición</strong>
                         <span id="opt-emocion"></span>
                     </div>
                 </button>
                 <button class="btn-option btn-option-razon" onclick="recordAnswer('razon')">
                     <i class="fa-solid fa-brain" style="color: var(--neon-blue);"></i>
                     <div>
-                        <strong style="display:block; font-size:1rem; color: var(--neon-blue); margin-bottom:1px;">Razón</strong>
+                        <strong style="display:block; font-size:0.9rem; color: var(--neon-blue); margin-bottom:1px;">Razón</strong>
                         <span id="opt-razon"></span>
                     </div>
                 </button>
             </div>
         </div>
 
-        <!-- NEW: PANTALLA INTERMEDIA DE ESCANEO -->
         <div id="screen-scanning" class="screen">
             <div class="scan-container">
                 <div class="scan-title">Escaneando Cerebro...</div>
@@ -481,7 +435,6 @@
             </div>
         </div>
 
-        <!-- SCREEN RESULT -->
         <div id="screen-result" class="screen">
             <div class="results-view">
                 <div class="final-visual-box">
@@ -507,7 +460,7 @@
                 </div>
             </div>
 
-            <button class="action-button" style="background: linear-gradient(135deg, #a855f7, #6366f1); box-shadow: 0 5px 20px rgba(168, 85, 247, 0.3);" onclick="restartQuiz()">
+            <button class="action-button" style="background: linear-gradient(135deg, #a855f7, #6366f1); box-shadow: 0 5px 20px rgba(168, 85, 247, 0.3); width: 100%;" onclick="restartQuiz()">
                 VOLVER A JUGAR <i class="fa-solid fa-arrow-right"></i>
             </button>
         </div>
@@ -571,7 +524,7 @@
 
         function initParticles() {
             particlesArray = [];
-            for (let i = 0; i < 50; i++) particlesArray.push(new Particle());
+            for (let i = 0; i < 40; i++) particlesArray.push(new Particle());
         }
 
         function animateParticles() {
@@ -604,9 +557,15 @@
             const data = quizData[currentQuestionIdx];
             for (let i = 0; i < 5; i++) {
                 const pill = document.getElementById(`step-p-${i}`);
-                if (i === currentQuestionIdx) pill.className = 'step-pill active';
-                else if (i < currentQuestionIdx) pill.className = 'step-pill completed';
-                else pill.className = 'step-pill';
+                if (pill) {
+                    if (i === currentQuestionIdx) {
+                        pill.className = 'step-pill active';
+                    } else if (i < currentQuestionIdx) {
+                        pill.className = 'step-pill completed';
+                    } else {
+                        pill.className = 'step-pill';
+                    }
+                }
             }
             document.getElementById('question-text').innerText = data.q;
             document.getElementById('opt-emocion').innerText = data.emocion;
@@ -633,12 +592,11 @@
                 if (currentQuestionIdx < 4) {
                     currentQuestionIdx++; loadQuestion();
                 } else {
-                    triggerBrainScan(); // Dispara la nueva animación intermedia
+                    triggerBrainScan(); 
                 }
             }, 250);
         }
 
-        // FUNCIÓN NUEVA: LÓGICA DE ESCANEO ANTES DEL RESULTADO
         function triggerBrainScan() {
             document.getElementById('screen-quiz').classList.remove('active');
             document.getElementById('screen-scanning').classList.add('active');
@@ -647,17 +605,14 @@
             frame.className = 'device-frame scan-glow';
             particleColor = 'rgba(168, 85, 247, 0.7)';
 
-            // Sonido intermitente de procesamiento bio-médico
             let scanSoundInterval = setInterval(() => {
                 playSoundTone(700, 400, 0.1, "triangle");
             }, 250);
 
-            // Animar barra de carga
             const loadBar = document.getElementById('loadBar');
             loadBar.style.width = '0%';
             setTimeout(() => { loadBar.style.width = '100%'; }, 50);
 
-            // Esperar 2 segundos para dar suspenso antes de dar la respuesta final
             setTimeout(() => {
                 clearInterval(scanSoundInterval);
                 calculateResults();
